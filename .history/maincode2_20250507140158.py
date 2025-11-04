@@ -1,0 +1,117 @@
+import os
+import json
+import time
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.chrome import ChromeDriverManager
+
+
+def select_chrome_profile():
+	profiles_dir = os.path.abspath("./Chrome Profiles")
+	if not os.path.exists(profiles_dir):
+		return None
+
+	available_profiles = [name for name in os.listdir(profiles_dir) if os.path.isdir(os.path.join(profiles_dir, name))]
+	if not available_profiles:
+		return None
+
+	print("Available Chrome profiles:")
+	for i, name in enumerate(available_profiles):
+		print(f"{i+1}. {name}")
+
+	choice = input("Enter profile number to use (default 1): ").strip()
+	selected_profile = available_profiles[int(choice) - 1] if choice.isdigit() and 0 < int(choice) <= len(available_profiles) else available_profiles[0]
+	print(f"✅ Using Chrome profile: {selected_profile}")
+
+	return selected_profile
+
+
+def setup_driver(profile=None):
+	profiles_dir = os.path.abspath("./Chrome Profiles")
+	user_data_dir = os.path.join(profiles_dir, profile)
+	options = webdriver.ChromeOptions()
+	if profile:
+		options.add_argument(f"--user-data-dir={user_data_dir}")
+	driver_path = ChromeDriverManager().install()
+	if driver_path:
+		driver_name = driver_path.split("/")[-1]
+		if driver_name != "chromedriver":
+			driver_path = "/".join(driver_path.split("/")[:-1] + ["chromedriver.exe"])
+			os.chmod(driver_path, 0o755)
+	driver = webdriver.Chrome(service=Service(driver_path), options=options)
+	return driver
+
+
+def scroll_page(driver, times=3):
+	for _ in range(times):
+		driver.execute_script("window.scrollBy(0, document.body.scrollHeight);")
+		time.sleep(2)
+
+
+def extract_images(driver, limit=5):
+	image_data_list = []
+	image_elements = driver.find_elements(By.CLASS_NAME, "mNsIhb")
+
+	for i in range(min(limit, len(image_elements))):
+		try:
+			image_elements[i].click()
+			high_quality_image = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, ".sFlh5c.FyHeAf.iPVvYb"))
+			)
+			src = high_quality_image.get_attribute("src")
+
+			if src and not src.startswith("data:"):
+				image_data_list.append({"index": i + 1, "src": src})
+				print(f"✅ Image {i + 1} extracted.")
+
+			time.sleep(2)
+			driver.execute_script("document.body.click()")
+			time.sleep(1)
+		except Exception as e:
+			print(f"⚠️ Error with image {i + 1}: {e}")
+			continue
+
+	return image_data_list
+
+
+def save_json(data, query):
+	safe_name = "".join(c for c in query if c.isalnum() or c in " _-").rstrip()
+	filename = f"{safe_name.replace(' ', '_')}_images.json"
+	with open(filename, "w") as f:
+		json.dump(data, f, indent=4)
+	print(f"📁 Saved {len(data)} image URLs to '{filename}'")
+
+
+def main():
+	query = input("🔍 Enter your search query: ").strip()
+	if not query:
+		print("❌ Query is empty.")
+		return
+
+	try:
+		image_limit = int(input("🔢 How many images do you want? (default 5): ").strip())
+	except ValueError:
+		image_limit = 5
+
+	profile = select_chrome_profile()
+	driver = setup_driver(profile)
+
+	try:
+		search_url = f"https://www.google.com/search?tbm=isch&q={query.replace(' ', '+')}"
+		driver.get(search_url)
+		WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CLASS_NAME, "mNsIhb")))
+
+		scroll_page(driver, times=5)
+		image_data = extract_images(driver, limit=image_limit)
+		save_json(image_data, query)
+
+	except Exception as e:
+		print(f"❌ Error: {e}")
+	finally:
+		driver.quit()
+
+
+if __name__ == "__main__":
+	main()

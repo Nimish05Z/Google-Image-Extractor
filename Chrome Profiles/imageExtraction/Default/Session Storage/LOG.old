@@ -1,0 +1,17 @@
+2025/05/07-23:22:48.500 38bc Reusing MANIFEST D:\Coding\Under Dev\SIH\Chrome Profiles\imageExtraction\Default\Session Storage/MANIFEST-000001
+2025/05/07-23:22:48.502 38bc Recovering log #75
+2025/05/07-23:22:48.503 38bc Level-0 table #78: started
+2025/05/07-23:22:48.510 38bc Level-0 table #78: 135065 bytes OK
+2025/05/07-23:22:48.515 38bc Delete type=0 #75
+2025/05/07-23:22:48.516 5ee0 Compacting 4@0 + 1@1 files
+2025/05/07-23:22:48.536 5ee0 Generated table #80@0: 22 keys, 277861 bytes
+2025/05/07-23:22:48.536 5ee0 Compacted 4@0 + 1@1 files => 277861 bytes
+2025/05/07-23:22:48.537 5ee0 compacted to: files[ 0 1 0 0 0 0 0 ]
+2025/05/07-23:22:48.539 5ee0 Delete type=2 #70
+2025/05/07-23:22:48.539 5ee0 Delete type=2 #72
+2025/05/07-23:22:48.539 5ee0 Delete type=2 #74
+2025/05/07-23:22:48.539 5ee0 Delete type=2 #76
+2025/05/07-23:22:48.539 5ee0 Delete type=2 #78
+2025/05/07-23:23:07.908 38bc Level-0 table #82: started
+2025/05/07-23:23:07.915 38bc Level-0 table #82: 145193 bytes OK
+2025/05/07-23:23:07.917 38bc Delete type=0 #79
